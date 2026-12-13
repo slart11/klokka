@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktiv Klokke — med den gale klokkemannen</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18212f;
+      --muted: #5c6b80;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --hour-color: #1e293b;
+      --minute-color: #2563eb;
+      --second-color: #ef4444;
+      --dial-bg: #ffffff;
+      --dial-ring: #cbd5e1;
+      --shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --hour-color: #f8fafc;
+      --minute-color: #60a5fa;
+      --dial-bg: #0b1220;
+      --dial-ring: #334155;
+      --shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(220px, 270px) minmax(280px, 390px) 1fr;
+      gap: 24px;
+      align-items: center;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .app.hide-analog .clock-panel { visibility: hidden; pointer-events: none; }
+    .app.hide-digital .digital-card { visibility: hidden; pointer-events: none; }
+    .film-frame.blank-white {
+      background: var(--card);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    .speech-bubble.bubble-hidden {
+      visibility: hidden;
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr 1fr; }
+      .info-panel { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 680px) {
+      .app { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    }
+
+    /* 3D Pixar Flow Video Panel */
+    .clockman-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .speech-bubble {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      min-height: 3.6em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .speech-bubble.pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-color: #f59e0b;
+    }
+
+    .speech-bubble.answered {
+      border-color: #22c55e;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .film-frame {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #120d0a;
+      border: 2px solid var(--border);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+      position: relative;
+    }
+
+    .film-frame img,
+    .film-frame video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .film-frame .layer-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .action-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .btn-ask {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #dc2626) !important;
+      color: #ffffff !important;
+      border: none !important;
+      padding: 11px 14px !important;
+      border-radius: 13px !important;
+      font-size: 0.92rem !important;
+      font-weight: 800 !important;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-ask:hover { opacity: 0.93; }
+
+    .btn-answer {
+      width: 100%;
+      background: #16a34a !important;
+      color: #ffffff !important;
+      border: none !important;
+      padding: 10px 14px !important;
+      border-radius: 12px !important;
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
+    }
+
+    .btn-answer:hover { opacity: 0.92; }
+    .btn-answer:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .mini-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .mini-row button {
+      flex: 1;
+      font-size: 0.78rem;
+      padding: 6px 8px;
+    }
+
+    /* Exact pskinnes.no/klokka styles */
+    .clock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fasit-banner {
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    body.dark .fasit-banner {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+
+    .fasit-banner.visible {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .clock-wrap {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    svg#clock {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.12));
+    }
+
+    .hand-group { cursor: grab; }
+    .hand-group.dragging { cursor: grabbing; }
+    .hand-group .grab-ring { opacity: 0; transition: opacity 0.15s ease; }
+    .hand-group:hover .grab-ring, .hand-group.dragging .grab-ring { opacity: 1; }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .digital-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .period-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .day-night-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .day-night-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .day-night-switch button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .digital-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .digital-card.quiz-masked .digital-time,
+    .digital-card.quiz-masked .spoken-time {
+      filter: blur(11px);
+      user-select: none;
+    }
+
+    .digital-time {
+      font-size: clamp(2.2rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      transition: filter 0.25s ease;
+    }
+
+    .spoken-time {
+      font-size: 1.06rem;
+      color: var(--muted);
+      font-weight: 500;
+      min-height: 1.4em;
+      transition: filter 0.25s ease;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .color-legend {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .color-legend.visible { display: inline-flex; flex-wrap: wrap; }
+
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .sector-label-green { fill: #15803d; }
+    .sector-label-red { fill: #b91c1c; }
+    body.dark .sector-label-green { fill: #4ade80; }
+    body.dark .sector-label-red { fill: #f87171; }
+
+    button {
+      font: inherit;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); background: var(--accent-soft); }
+    button:active { transform: scale(0.97); }
+    button.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+    }
+
+    .segmented button.active { background: var(--accent); color: #ffffff; }
+
+    .toggles { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="app hide-digital">
+    <!-- VENSTRE: Dine ekte Flow-filmer (1.mp4 først, deretter 2.mp4 på loop til besvart!) -->
+    <section class="clockman-panel">
+      <div id="speech-bubble" class="speech-bubble">
+        Trykk på knappen, товарищ! Hva er klokka?!
+      </div>
+
+      <div class="film-frame">
+        <img id="man-poster" src="/klokka/poster.jpg" alt="Den gale klokkemannen" />
+        <video id="vid-1" class="layer-hidden" playsinline muted preload="auto"></video>
+        <video id="vid-2" class="layer-hidden" playsinline muted loop preload="auto"></video>
+        <video id="vid-bye" class="layer-hidden" playsinline muted preload="auto"></video>
+      </div>
+
+      <div class="action-stack">
+        <button id="btn-ask" class="btn-ask" type="button">Tilfeldig klokkeslett</button>
+        <button id="btn-answer" class="btn-answer" type="button">✅ Vis svaret (Besvart)</button>
+        <button id="btn-hide-man" type="button" style="width:100%;font-size:0.82rem;padding:7px 10px;">🙈 Skjul klokkemannen</button>
+      </div>
+    </section>
+
+    <!-- MIDTEN: Nøyaktig samme dynamiske klokke som på pskinnes.no/klokka -->
+    <section class="clock-panel">
+      <div id="fasit-banner" class="fasit-banner" aria-live="polite"></div>
+      <div class="clock-wrap">
+        <svg id="clock" viewBox="0 0 400 400" role="img" aria-label="Interaktiv analog klokke">
+          <circle cx="200" cy="200" r="190" fill="var(--dial-bg)" stroke="var(--dial-ring)" stroke-width="6" />
+
+          <g id="color-sectors" style="display: none; pointer-events: none;">
+            <path d="M 200 200 L 200 34 A 166 166 0 0 1 366 200 Z" fill="#22c55e" fill-opacity="0.22" />
+            <path d="M 200 200 L 366 200 A 166 166 0 0 1 200 366 Z" fill="#ef4444" fill-opacity="0.22" />
+            <path d="M 200 200 L 200 366 A 166 166 0 0 1 34 200 Z" fill="#22c55e" fill-opacity="0.22" />
+            <path d="M 200 200 L 34 200 A 166 166 0 0 1 200 34 Z" fill="#ef4444" fill-opacity="0.22" />
+            <line x1="200" y1="34" x2="200" y2="366" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <line x1="34" y1="200" x2="366" y2="200" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <text x="252" y="148" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" class="sector-label-green">OVER</text>
+            <text x="252" y="252" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" class="sector-label-red">PÅ HALV</text>
+            <text x="148" y="252" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" class="sector-label-green">OVER HALV</text>
+            <text x="148" y="148" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" class="sector-label-red">PÅ</text>
+          </g>
+
+          <circle cx="200" cy="200" r="167" fill="none" stroke="var(--border)" stroke-width="1.2" />
+
+          <g id="ticks"></g>
+          <g id="numbers-12"></g>
+          <g id="numbers-24"></g>
+          <g id="numbers-min"></g>
+
+          <g id="hour-hand" class="hand-group" data-hand="hour">
+            <line x1="200" y1="220" x2="200" y2="110" stroke="transparent" stroke-width="34" stroke-linecap="round" />
+            <line x1="200" y1="220" x2="200" y2="110" stroke="var(--hour-color)" stroke-width="11" stroke-linecap="round" />
+            <circle class="grab-ring" cx="200" cy="112" r="14" fill="var(--accent-soft)" stroke="var(--hour-color)" stroke-width="2" />
+          </g>
+
+          <g id="minute-hand" class="hand-group" data-hand="minute">
+            <line x1="200" y1="226" x2="200" y2="68" stroke="transparent" stroke-width="30" stroke-linecap="round" />
+            <line x1="200" y1="226" x2="200" y2="68" stroke="var(--minute-color)" stroke-width="7.5" stroke-linecap="round" />
+            <circle class="grab-ring" cx="200" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--minute-color)" stroke-width="2" />
+          </g>
+
+          <circle cx="200" cy="200" r="10" fill="var(--hour-color)" />
+          <circle cx="200" cy="200" r="4.5" fill="var(--card)" />
+        </svg>
+      </div>
+
+      <div class="hint">Dra timeviseren eller minuttviseren frem og tilbake med mus eller finger.</div>
+    </section>
+
+    <!-- HØYRE: Nøyaktig samme kontrollpanel som på pskinnes.no/klokka -->
+    <section class="info-panel">
+      <div class="header-row">
+        <h1>Interaktiv klokke</h1>
+      </div>
+
+      <div id="digital-card" class="digital-card">
+        <div class="digital-top">
+          <div id="digital-time" class="digital-time">12:00</div>
+        </div>
+        <div id="spoken-time" class="spoken-time">Klokka tolv</div>
+      </div>
+
+      <div>
+        <div class="section-label">Vis klokke</div>
+        <div class="segmented" id="clock-visibility">
+          <button type="button" data-view="both">Begge</button>
+          <button type="button" data-view="hide-digital" class="active">Skjul tallklokke</button>
+          <button type="button" data-view="hide-analog">Skjul viserklokke</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Minuttintervall</div>
+        <div class="segmented" id="minute-step">
+          <button type="button" data-step="5" class="active">5 og 5 min</button>
+          <button type="button" data-step="1">Alle minutter</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Hjelpemiddel</div>
+        <div class="btn-row">
+          <button id="btn-colors" type="button" aria-pressed="false">🎨 Fargekoding</button>
+          <span id="color-legend" class="color-legend">
+            <span><i class="legend-dot" style="background:#22c55e;"></i>Grønn = over</span>
+            <span><i class="legend-dot" style="background:#ef4444;"></i>Rød = på</span>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Visning</div>
+        <div class="toggles">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-24" />
+            24-timers tall
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-min" />
+            Minutt-tall
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-spoken" checked />
+            Tid med ord
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-dark" />
+            Mørk modus
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+                const JOKES = [
+  { text: 'БОЖЕ МОЙ! Hva er klokka?! Время бежит fortere enn en elg på ski!', speak: 'Bozje moj! Hva er klokka?! Vremja bezjit fortere enn en elg på ski!' },
+  { text: 'ТИК-ТАК, товарищ! Viserne spinner som en samovar – сколько времени?!', speak: 'Tik-tak, tovarisjtsj! Viserne spinner som en samovar! Skolko vremeni?!' },
+  { text: 'ОЙ-ОЙ-ОЙ! Klokka mi drakk kvas! Hva viser viserne, мой друг?!', speak: 'Oj-oj-oj! Klokka mi drakk kvas! Hva viser viserne, moj drug?!' },
+  { text: 'ДАВАЙ, ДАВАЙ! Sekundviseren danser kalinka! Hva er klokka nå?!', speak: 'Davaj, davaj! Sekundviseren danser kalinka! Hva er klokka nå?!' },
+  { text: 'СТОП! Stopp tiden, пожалуйста! Jeg mista viseren i borsjtsjen!', speak: 'Stopp! Stopp tiden, pazjalusta! Jeg mista viseren i borsjtsjen! Hva er klokka?!' },
+  { text: 'КОШМАР! Er det frokost i Oslo eller midnatt i Moskva?! Помогите!', speak: 'Kosjmar! Er det frokost i Oslo eller midnatt i Moskva?! Pomogite!' },
+  { text: 'НУ, ПОГОДИ! Hvorfor går klokka? Jo, fordi den ikke har sykkel! Hva er den?', speak: 'Nu, pogodi! Hvorfor går klokka? Jo, fordi den ikke har sykkel! Hva er den?' },
+  { text: 'ЭЙ, ДРУЖИЩЕ! Gjøken i klokka mi ropte «КУ-КУ» og fløy til Sibir! Hva er klokka?', speak: 'Ej, druzjisjtsje! Gjøken i klokka mi ropte ku-ku og fløy til Sibir! Hva er klokka?' },
+  { text: 'УРА! Monokkelen min er full av snø! Ser du hva viserne peker på?!', speak: 'Ura! Monokkelen min er full av snø! Ser du hva viserne peker på?!' },
+  { text: 'КАРАУЛ! Toget til Vladivostok går snart – срочно, hva er klokka?!', speak: 'Karaul! Toget til Vladivostok går snart! Srotsjno, hva er klokka?!' },
+  { text: 'ХА-ХА-ХА! Jeg prøvde å kaste klokka ut vinduet for å se tiden fly! Hva viser den?', speak: 'Ha-ha-ha! Jeg prøvde å kaste klokka ut vinduet for å se tiden fly! Hva viser den?' },
+  { text: 'ПРИВЕТ! Klokka mi er så trøtt at den har to hender i ansiktet! Hva er den?', speak: 'Privet! Klokka mi er så trøtt at den har to hender i ansiktet! Hva er den?' },
+  { text: 'ОГО! Hva sa den store viseren til den lille? «Vi ses om en time, товарищ!»', speak: 'Ogo! Hva sa den store viseren til den lille? Vi ses om en time, tovarisjtsj! Hva er klokka?' },
+  { text: 'МАМА МИЯ! Tannhjulene mine synger opera! Kan du lese klokka, пожалуйста?', speak: 'Mama mija! Tannhjulene mine synger opera! Kan du lese klokka, pazjalusta?' },
+  { text: 'СМОТРИ! Timeviseren er lat og går sakte – men hva viser den nå?!', speak: 'Smotri! Timeviseren er lat og går sakte, men hva viser den nå?!' },
+  { text: 'ОЙ, БЛИН! Jeg spiste en klokke til lunsj – det var skikkelig tidkrevende! Hva er klokka?', speak: 'Oj, blin! Jeg spiste en klokke til lunsj, det var skikkelig tidkrevende! Hva er klokka?' },
+  { text: 'ТИК-ТАК-БУМ! Er det tid for pannekaker eller tid for å sove, мой друг?', speak: 'Tik-tak-bum! Er det tid for pannekaker eller tid for å sove, moj drug?' },
+  { text: 'ВНИМАНИЕ! Klokka går alltid i ring, men kommer aldri frem! Hva er den nå?', speak: 'Vnimanije! Klokka går alltid i ring, men kommer aldri frem! Hva er den nå?' },
+  { text: 'КРАСОТА! Se på de fine viserne – de peker som to sinte ballettdansere!', speak: 'Krasota! Se på de fine viserne, de peker som to sinte ballettdansere! Hva er klokka?' },
+  { text: 'ЭХ! Hvorfor ble klokka arrestert? Den slo tolv ganger, товарищ! Hva er den nå?', speak: 'Eh! Hvorfor ble klokka arrestert? Den slo tolv ganger, tovarisjtsj! Hva er den nå?' },
+  { text: 'СЮРПРИЗ! Jeg stilte klokka med en potet – nå er den helt vill! Hva viser den?', speak: 'Sjurpriz! Jeg stilte klokka med en potet, nå er den helt vill! Hva viser den?' },
+  { text: 'АЙ-ЯЙ-ЯЙ! Usjankaen min dekker ørene, jeg hører ikke tikk-takk! Hva er klokka?', speak: 'Aj-jaj-jaj! Usjankaen min dekker ørene, jeg hører ikke tikk-takk! Hva er klokka?' },
+  { text: 'МОЛОДЕЦ! Hvis du klarer dette klokkeslettet, får du en usynlig medalje!', speak: 'Maladets! Hvis du klarer dette klokkeslettet, får du en usynlig medalje! Hva er klokka?' },
+  { text: 'ЧТО?! Har noen stjålet minuttene mine?! Tell dem fort, пожалуйста!', speak: 'Sjto?! Har noen stjålet minuttene mine?! Tell dem fort, pazjalusta!' },
+  { text: 'ПОЕХАЛИ! Som Jurij Gagarin sa – nå reiser vi i tid! Hva er klokka?', speak: 'Pajehali! Som Jurij Gagarin sa, nå reiser vi i tid! Hva er klokka?' },
+  { text: 'СМЕХ! Hva heter verdens mest nervøse klokke? En «tikk-takk-panikk»! Hva er den?', speak: 'Smeh! Hva heter verdens mest nervøse klokke? En tikk-takk-panikk! Hva er den?' },
+  { text: 'ОПА! Minuttviseren løper maraton rundt urskiva! Hvor landet den nå?!', speak: 'Opa! Minuttviseren løper maraton rundt urskiva! Hvor landet den nå?!' },
+  { text: 'БАБУШКА! Bestemor sa jeg måtte hjem før klokka ble mye – er den mye nå?!', speak: 'Babusjka! Bestemor sa jeg måtte hjem før klokka ble mye, er den mye nå?!' },
+  { text: 'СЕКРЕТ! Mellom oss to, товарищ: jeg kan egentlig ikke klokka! Hjelp meg!', speak: 'Sekret! Mellom oss to, tovarisjtsj: jeg kan egentlig ikke klokka! Hjelp meg!' },
+  { text: 'ФАНТАСТИКА! Barten min krøller seg når klokka nærmer seg lunsj! Hva er den?', speak: 'Fantastika! Barten min krøller seg når klokka nærmer seg lunsj! Hva er den?' },
+  { text: 'ТРЕВОГА! Vekkerklokka mi sovnet på vakt! Hva viser veggklokka?!', speak: 'Trevoga! Vekkerklokka mi sovnet på vakt! Hva viser veggklokka?!' },
+  { text: 'ДОБРЫЙ ДЕНЬ! Er det dag eller natt? Selv ugla mi er forvirret! Hva er klokka?', speak: 'Dobryj den! Er det dag eller natt? Selv ugla mi er forvirret! Hva er klokka?' },
+  { text: 'ХММ... Hvorfor tar aldri klokka ferie? Den har ikke tid, ха-ха! Hva viser den?', speak: 'Hmm... Hvorfor tar aldri klokka ferie? Den har ikke tid, ha-ha! Hva viser den?' },
+  { text: 'БЫСТРЕЕ! Fort, fort! Kaffen blir kald i samovaren – hva er klokka?!', speak: 'Bystreje! Fort, fort! Kaffen blir kald i samovaren, hva er klokka?!' },
+  { text: 'ЧУДО! Et mirakel! Begge viserne peker på noe lurt! Hva er klokka nå?', speak: 'Tsjudo! Et mirakel! Begge viserne peker på noe lurt! Hva er klokka nå?' },
+  { text: 'ОЙ, НЕТ! Jeg putta en fjær i lomma og nå hopper jeg hvert minutt! Hva er klokka?', speak: 'Oj, net! Jeg putta en fjær i lomma og nå hopper jeg hvert minutt! Hva er klokka?' },
+  { text: 'СУПЕР! Klar for en skikkelig urmaker-nøtt, мой друг?! Hva viser klokka?', speak: 'Super! Klar for en skikkelig urmaker-nøtt, moj drug?! Hva viser klokka?' },
+  { text: 'КУ-КУ! Nei, det var ikke gjøken, det var bare meg! Men hva er klokka?!', speak: 'Ku-ku! Nei, det var ikke gjøken, det var bare meg! Men hva er klokka?!' },
+  { text: 'КАТАСТРОФА! Jeg stilte klokka etter månen og endte opp i tirsdag! Hva er den nå?', speak: 'Katastrofa! Jeg stilte klokka etter månen og endte opp i tirsdag! Hva er den nå?' },
+  { text: 'БРАВО! Klokka mi har ingen føtter, men den går hele døgnet! Hva står den på?', speak: 'Bravo! Klokka mi har ingen føtter, men den går hele døgnet! Hva står den på?' },
+  { text: 'ШЕФ! Sjefen sa jeg må komme presis – er jeg for tidlig eller for sent?!', speak: 'Sjef! Sjefen sa jeg må komme presis, er jeg for tidlig eller for sent?!' },
+  { text: 'УХ ТЫ! Viserne lager en hemmelig vinkel! Klarer du å knekke koden?!', speak: 'Uh ty! Viserne lager en hemmelig vinkel! Klarer du å knekke koden?!' },
+  { text: 'ПРАВДА?! Viser klokka virkelig DET?! Jeg tror monokkelen min lyver!', speak: 'Pravda?! Viser klokka virkelig det?! Jeg tror monokkelen min lyver!' },
+  { text: 'МАГИЯ! Abrakadabra, сим-салабим! Nytt klokkeslett! Hva ble det?!', speak: 'Magija! Abrakadabra, sim-salabim! Nytt klokkeslett! Hva ble det?!' },
+  { text: 'ШОК! Jeg drømte at klokka var kvart på potet! Hva er den i virkeligheten?', speak: 'Sjok! Jeg drømte at klokka var kvart på potet! Hva er den i virkeligheten?' },
+  { text: 'ДРУГ! Hvis tiden er penger, er denne klokka en gullgruve! Hva viser den?', speak: 'Drug! Hvis tiden er penger, er denne klokka en gullgruve! Hva viser den?' },
+  { text: 'ОГОНЬ! Full fart på tannhjulene! Klarer du denne på fem sekunder?!', speak: 'Agon! Full fart på tannhjulene! Klarer du denne på fem sekunder?!' },
+  { text: 'СПАСИБО! Takk for at du hjelper en stakkars forvirret klokkemann! Hva er den?', speak: 'Spasiba! Takk for at du hjelper en stakkars forvirret klokkemann! Hva er den?' },
+  { text: 'ЗАГАДКА! Dagens gåte fra urmakerverkstedet: hvor mye er klokka nå?!', speak: 'Zagadka! Dagens gåte fra urmakerverkstedet: hvor mye er klokka nå?!' },
+  { text: 'ФИНАЛ! Klokka har talt, товарищ! Viserne stopper her – hva er klokka?!', speak: 'Final! Klokka har talt, tovarisjtsj! Viserne stopper her, hva er klokka?!' }
+];
+
+
+    const vid1 = document.getElementById('vid-1');
+    const vid2 = document.getElementById('vid-2');
+    const vidBye = document.getElementById('vid-bye');
+    const manPoster = document.getElementById('man-poster');
+    const filmFrame = document.querySelector('.film-frame');
+    const speechBubble = document.getElementById('speech-bubble');
+    const btnAsk = document.getElementById('btn-ask');
+    const btnAnswer = document.getElementById('btn-answer');
+    const btnHideMan = document.getElementById('btn-hide-man');
+    const digitalCard = document.getElementById('digital-card');
+    const fasitBanner = document.getElementById('fasit-banner');
+
+    // Preload all 3 silent Flow videos immediately into Blob URLs for instant seamless transitions!
+    vid1.src = '/klokka/flow_1.mp4';
+    vid2.src = '/klokka/flow_2.mp4';
+    vidBye.src = '/klokka/flow_bye.mp4';
+
+    let awaitingAnswer = false;
+    let jokeDeck = [];
+
+    function nextRandomJoke() {
+      if (jokeDeck.length === 0) {
+        jokeDeck = JOKES.map((_, i) => i);
+        for (let i = jokeDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [jokeDeck[i], jokeDeck[j]] = [jokeDeck[j], jokeDeck[i]];
+        }
+      }
+      return JOKES[jokeDeck.pop()];
+    }
+
+    // Seamless handoff: when 1.mp4 finishes, immediately loop 2.mp4 until answered!
+    vid1.addEventListener('ended', () => {
+      if (!awaitingAnswer) return;
+      vid2.currentTime = 0;
+      vid2.classList.remove('layer-hidden');
+      vid1.classList.add('layer-hidden');
+      vid2.play().catch(() => {});
+    });
+
+    // Hide/Show clockman: play farewell + roller-blind animation, then turn film area pure white (keep layout!)
+    let hidingInProgress = false;
+    let manHidden = false;
+
+    function showClockman() {
+      manHidden = false;
+      hidingInProgress = false;
+      filmFrame.classList.remove('blank-white');
+      vid1.classList.add('layer-hidden');
+      vid2.classList.add('layer-hidden');
+      vidBye.classList.add('layer-hidden');
+      manPoster.classList.remove('layer-hidden');
+      speechBubble.classList.remove('bubble-hidden', 'answered', 'pop');
+      speechBubble.textContent = 'ПРИВЕТ! Jeg er tilbake! Trykk på knappen!';
+      void speechBubble.offsetWidth;
+      speechBubble.classList.add('pop');
+      btnHideMan.textContent = '🙈 Skjul klokkemannen';
+    }
+
+    btnHideMan.addEventListener('click', () => {
+      if (manHidden) {
+        showClockman();
+        return;
+      }
+      if (hidingInProgress) return;
+      hidingInProgress = true;
+      awaitingAnswer = false;
+      btnAnswer.disabled = true;
+      digitalCard.classList.remove('quiz-masked');
+
+      vid1.pause();
+      vid2.pause();
+      vid1.classList.add('layer-hidden');
+      vid2.classList.add('layer-hidden');
+      manPoster.classList.add('layer-hidden');
+      filmFrame.classList.remove('blank-white');
+
+      speechBubble.classList.remove('bubble-hidden', 'answered', 'pop');
+      speechBubble.textContent = 'ДО СВИДАНИЯ! Ha det bra, товарищ! 👋';
+      void speechBubble.offsetWidth;
+      speechBubble.classList.add('pop');
+
+      vidBye.currentTime = 0;
+      vidBye.classList.remove('layer-hidden');
+      vidBye.play().catch(() => {
+        finishHideMan();
+      });
+    });
+
+    function finishHideMan() {
+      vidBye.pause();
+      vidBye.classList.add('layer-hidden');
+      vid1.classList.add('layer-hidden');
+      vid2.classList.add('layer-hidden');
+      manPoster.classList.add('layer-hidden');
+      filmFrame.classList.add('blank-white');
+      speechBubble.classList.add('bubble-hidden');
+      btnHideMan.textContent = '🎩 Vis klokkemannen';
+      manHidden = true;
+      hidingInProgress = false;
+    }
+
+    vidBye.addEventListener('ended', finishHideMan);
+
+    function hideFasit() {
+      fasitBanner.classList.remove('visible');
+    }
+
+    function markAnswered() {
+      awaitingAnswer = false;
+
+      // Stop looping vid2 and pause cleanly
+      vid1.pause();
+      vid2.pause();
+
+      const mins = getDisplayMinutes();
+      const h24 = Math.floor((Math.floor(mins + 1e-6) % 1440) / 60);
+      const m = Math.floor(mins + 1e-6) % 60;
+      const hh = String(h24).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      const spoken = timeToNorwegianWords(h24, m);
+
+      // Vis fasit rett over klokka
+      fasitBanner.textContent = `✅ ${hh}:${mm} — ${spoken}`;
+      fasitBanner.classList.add('visible');
+
+      speechBubble.textContent = `МОЛОДЕЦ! Fasit: ${hh}:${mm} (${spoken})!`;
+      speechBubble.classList.remove('pop');
+      speechBubble.classList.add('answered');
+    }
+
+    btnAnswer.addEventListener('click', markAnswered);
+
+    // === Exact pskinnes.no/klokka engine ===
+    const appEl = document.querySelector('.app');
+    const svg = document.getElementById('clock');
+    const hourHand = document.getElementById('hour-hand');
+    const minuteHand = document.getElementById('minute-hand');
+    const digitalEl = document.getElementById('digital-time');
+    const spokenEl = document.getElementById('spoken-time');
+    const btnColors = document.getElementById('btn-colors');
+    const colorSectors = document.getElementById('color-sectors');
+
+    const toggle24 = document.getElementById('toggle-24');
+    const toggleMin = document.getElementById('toggle-min');
+    const toggleSpoken = document.getElementById('toggle-spoken');
+    const toggleDark = document.getElementById('toggle-dark');
+
+    toggleDark.addEventListener('change', () => {
+      document.body.classList.toggle('dark', toggleDark.checked);
+    });
+
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function buildDial() {
+      const ticksG = document.getElementById('ticks');
+      const num12G = document.getElementById('numbers-12');
+      const num24G = document.getElementById('numbers-24');
+      const numMinG = document.getElementById('numbers-min');
+
+      for (let i = 0; i < 60; i++) {
+        const isHour = i % 5 === 0;
+        const angle = (i * 6 - 90) * (Math.PI / 180);
+        const rOuter = 165;
+        const rInner = isHour ? 151 : 158;
+
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', 200 + rInner * Math.cos(angle));
+        line.setAttribute('y1', 200 + rInner * Math.sin(angle));
+        line.setAttribute('x2', 200 + rOuter * Math.cos(angle));
+        line.setAttribute('y2', 200 + rOuter * Math.sin(angle));
+        line.setAttribute('stroke', isHour ? 'var(--text)' : 'var(--muted)');
+        line.setAttribute('stroke-width', isHour ? '3.2' : '1.4');
+        line.setAttribute('stroke-linecap', 'round');
+        if (!isHour) line.setAttribute('opacity', '0.55');
+        ticksG.appendChild(line);
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30 - 90) * (Math.PI / 180);
+
+        const r12 = 132;
+        const t12 = document.createElementNS(NS, 'text');
+        t12.setAttribute('x', 200 + r12 * Math.cos(angle));
+        t12.setAttribute('y', 200 + r12 * Math.sin(angle));
+        t12.setAttribute('text-anchor', 'middle');
+        t12.setAttribute('dominant-baseline', 'central');
+        t12.setAttribute('fill', 'var(--text)');
+        t12.setAttribute('font-size', '22');
+        t12.setAttribute('font-weight', '700');
+        t12.textContent = h;
+        num12G.appendChild(t12);
+
+        const r24 = 104;
+        const t24 = document.createElementNS(NS, 'text');
+        t24.setAttribute('x', 200 + r24 * Math.cos(angle));
+        t24.setAttribute('y', 200 + r24 * Math.sin(angle));
+        t24.setAttribute('text-anchor', 'middle');
+        t24.setAttribute('dominant-baseline', 'central');
+        t24.setAttribute('fill', 'var(--muted)');
+        t24.setAttribute('font-size', '11.5');
+        t24.setAttribute('font-weight', '600');
+        t24.textContent = h === 12 ? '00' : String(h + 12);
+        num24G.appendChild(t24);
+
+        const rMin = 177;
+        const tMin = document.createElementNS(NS, 'text');
+        tMin.setAttribute('x', 200 + rMin * Math.cos(angle));
+        tMin.setAttribute('y', 200 + rMin * Math.sin(angle));
+        tMin.setAttribute('text-anchor', 'middle');
+        tMin.setAttribute('dominant-baseline', 'central');
+        tMin.setAttribute('fill', 'var(--accent)');
+        tMin.setAttribute('font-size', '10.5');
+        tMin.setAttribute('font-weight', '700');
+        const mVal = (h * 5) % 60;
+        tMin.textContent = String(mVal).padStart(2, '0');
+        numMinG.appendChild(tMin);
+      }
+    }
+
+    let rawMinutes = 0;
+    let snapStep = 5;
+    let activeDrag = null;
+    let animFrame = null;
+
+    function mod1440(m) { return ((m % 1440) + 1440) % 1440; }
+    function getDisplayMinutes() { return mod1440(Math.round(rawMinutes / snapStep) * snapStep); }
+
+    const HOUR_WORDS = ['tolv', 'ett', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve'];
+    const NUM_WORDS = ['', 'ett', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten'];
+
+    function timeToNorwegianWords(hours24, minutes) {
+      const hCurr = HOUR_WORDS[hours24 % 12];
+      const hNext = HOUR_WORDS[(hours24 + 1) % 12];
+      let text = '';
+      if (minutes === 0) text = `klokka ${hCurr}`;
+      else if (minutes === 15) text = `kvart over ${hCurr}`;
+      else if (minutes < 15) text = `${NUM_WORDS[minutes]} over ${hCurr}`;
+      else if (minutes < 30) text = `${NUM_WORDS[30 - minutes]} på halv ${hNext}`;
+      else if (minutes === 30) text = `halv ${hNext}`;
+      else if (minutes < 45) text = `${NUM_WORDS[minutes - 30]} over halv ${hNext}`;
+      else if (minutes === 45) text = `kvart på ${hNext}`;
+      else text = `${NUM_WORDS[60 - minutes]} på ${hNext}`;
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function render(customMins) {
+      const mins = customMins !== undefined ? mod1440(customMins) : getDisplayMinutes();
+      const totalRoundedMins = Math.floor(mins + 1e-6) % 1440;
+      const hours24 = Math.floor(totalRoundedMins / 60);
+      const minutes = totalRoundedMins % 60;
+
+      const minuteAngle = (mins % 60) * 6;
+      const hourAngle = ((mins % 720) / 720) * 360;
+
+      minuteHand.setAttribute('transform', `rotate(${minuteAngle} 200 200)`);
+      hourHand.setAttribute('transform', `rotate(${hourAngle} 200 200)`);
+
+      const hh = String(hours24).padStart(2, '0');
+      const mm = String(minutes).padStart(2, '0');
+      digitalEl.textContent = `${hh}:${mm}`;
+
+      spokenEl.style.display = toggleSpoken.checked ? '' : 'none';
+      spokenEl.textContent = timeToNorwegianWords(hours24, minutes);
+
+      document.getElementById('numbers-24').style.display = toggle24.checked ? '' : 'none';
+      document.getElementById('numbers-min').style.display = toggleMin.checked ? '' : 'none';
+    }
+
+    function animateToRandomTime() {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const startMins = getDisplayMinutes();
+      const slots = Math.floor(1440 / snapStep);
+      let targetMins = Math.floor(Math.random() * slots) * snapStep;
+      if (targetMins === startMins) targetMins = mod1440(targetMins + Math.max(snapStep * 7, 15));
+
+      // Sørg for jevn spinn fremover som lander EKSAKT på targetMins (ingen hopp på slutten!)
+      let delta = mod1440(targetMins - startMins);
+      if (delta < 360) delta += 1440;
+      const duration = 1600;
+      const t0 = performance.now();
+
+      function step(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 4);
+        const cur = startMins + delta * ease;
+        if (p < 1) {
+          render(cur);
+          animFrame = requestAnimationFrame(step);
+        } else {
+          rawMinutes = targetMins;
+          animFrame = null;
+          render();
+        }
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    function askClockman() {
+      awaitingAnswer = true;
+      btnAnswer.disabled = false;
+      hideFasit();
+
+      // 1) Spin the exact pskinnes.no/klokka dynamic clock to a random 5-min time
+      animateToRandomTime();
+
+      // 2) Pick a random joke from the 50-joke deck
+      const joke = nextRandomJoke();
+      speechBubble.textContent = joke.text;
+      speechBubble.classList.remove('answered', 'pop');
+      void speechBubble.offsetWidth;
+      speechBubble.classList.add('pop');
+
+      // 3) Play 1.mp4 first, then seamlessly loop 2.mp4 until answered!
+      manHidden = false;
+      hidingInProgress = false;
+      filmFrame.classList.remove('blank-white');
+      speechBubble.classList.remove('bubble-hidden');
+      btnHideMan.textContent = '🙈 Skjul klokkemannen';
+      vidBye.pause();
+      vidBye.classList.add('layer-hidden');
+      vid2.pause();
+      vid2.currentTime = 0;
+      vid2.classList.add('layer-hidden');
+      manPoster.classList.add('layer-hidden');
+
+      vid1.currentTime = 0;
+      vid1.classList.remove('layer-hidden');
+      vid1.play().catch(() => {
+        vid1.controls = true;
+      });
+    }
+
+    btnAsk.addEventListener('click', askClockman);
+
+    function getPointerAngle(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let angle = Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI) + 90;
+      if (angle < 0) angle += 360;
+      return angle;
+    }
+
+    function normalizeDelta(delta) { return ((delta + 180) % 360 + 360) % 360 - 180; }
+
+    function startDrag(hand, e) {
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+      hideFasit();
+      e.preventDefault();
+      const angle = getPointerAngle(e.clientX, e.clientY);
+      activeDrag = { hand, lastAngle: angle, pointerId: e.pointerId };
+      (hand === 'hour' ? hourHand : minuteHand).classList.add('dragging');
+      svg.setPointerCapture(e.pointerId);
+    }
+
+    hourHand.addEventListener('pointerdown', (e) => startDrag('hour', e));
+    minuteHand.addEventListener('pointerdown', (e) => startDrag('minute', e));
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      const angle = getPointerAngle(e.clientX, e.clientY);
+      const delta = normalizeDelta(angle - activeDrag.lastAngle);
+      activeDrag.lastAngle = angle;
+      const deltaMinutes = activeDrag.hand === 'minute' ? delta / 6 : delta * 2;
+      rawMinutes = mod1440(rawMinutes + deltaMinutes);
+      render();
+    });
+
+    function endDrag(e) {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      hourHand.classList.remove('dragging');
+      minuteHand.classList.remove('dragging');
+      if (snapStep > 0) rawMinutes = getDisplayMinutes();
+      activeDrag = null;
+      render();
+    }
+
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    let showColors = false;
+    const colorLegend = document.getElementById('color-legend');
+    btnColors.addEventListener('click', () => {
+      showColors = !showColors;
+      btnColors.classList.toggle('active', showColors);
+      btnColors.setAttribute('aria-pressed', String(showColors));
+      colorSectors.style.display = showColors ? '' : 'none';
+      colorLegend.classList.toggle('visible', showColors);
+    });
+
+    document.querySelectorAll('#clock-visibility button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#clock-visibility button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const view = btn.dataset.view;
+        appEl.classList.toggle('hide-digital', view === 'hide-digital');
+        appEl.classList.toggle('hide-analog', view === 'hide-analog');
+      });
+    });
+
+    document.querySelectorAll('#minute-step button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#minute-step button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        snapStep = Number(btn.dataset.step) || 1;
+        rawMinutes = getDisplayMinutes();
+        render();
+      });
+    });
+
+    [toggle24, toggleMin, toggleSpoken].forEach((el) => {
+      el.addEventListener('change', () => render());
+    });
+
+    buildDial();
+    const now = new Date();
+    rawMinutes = now.getHours() * 60 + now.getMinutes();
+    render();
+  </script>
+</body>
+</html>
