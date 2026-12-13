@@ -461,7 +461,7 @@
     <!-- VENSTRE: Dine ekte Flow-filmer (1.mp4 først, deretter 2.mp4 på loop til besvart!) -->
     <section class="clockman-panel">
       <div id="speech-bubble" class="speech-bubble">
-        Trykk på knappen, товарищ! Hva er klokka?!
+        Извольте trykke på knappen, сударь! Hva er klokka?!
       </div>
 
       <div class="film-frame">
@@ -592,56 +592,156 @@
 
   <script>
                 const JOKES = [
-  { text: 'БОЖЕ МОЙ! Hva er klokka?! Время бежит fortere enn en elg på ski!', speak: 'Bozje moj! Hva er klokka?! Vremja bezjit fortere enn en elg på ski!' },
-  { text: 'ТИК-ТАК, товарищ! Viserne spinner som en samovar – сколько времени?!', speak: 'Tik-tak, tovarisjtsj! Viserne spinner som en samovar! Skolko vremeni?!' },
-  { text: 'ОЙ-ОЙ-ОЙ! Klokka mi drakk kvas! Hva viser viserne, мой друг?!', speak: 'Oj-oj-oj! Klokka mi drakk kvas! Hva viser viserne, moj drug?!' },
-  { text: 'ДАВАЙ, ДАВАЙ! Sekundviseren danser kalinka! Hva er klokka nå?!', speak: 'Davaj, davaj! Sekundviseren danser kalinka! Hva er klokka nå?!' },
-  { text: 'СТОП! Stopp tiden, пожалуйста! Jeg mista viseren i borsjtsjen!', speak: 'Stopp! Stopp tiden, pazjalusta! Jeg mista viseren i borsjtsjen! Hva er klokka?!' },
-  { text: 'КОШМАР! Er det frokost i Oslo eller midnatt i Minsk?! Помогите!', speak: 'Kosjmar! Er det frokost i Oslo eller midnatt i Minsk?! Pomogite!' },
-  { text: 'НУ, ПОГОДИ! Hvorfor går klokka? Jo, fordi den ikke har sykkel! Hva er den?', speak: 'Nu, pogodi! Hvorfor går klokka? Jo, fordi den ikke har sykkel! Hva er den?' },
-  { text: 'ЭЙ, ДРУЖИЩЕ! Gjøken i klokka mi ropte «КУ-КУ» og fløy til Belarus! Hva er klokka?', speak: 'Ej, druzjisjtsje! Gjøken i klokka mi ropte ku-ku og fløy til Belarus! Hva er klokka?' },
-  { text: 'УРА! Monokkelen min er full av snø! Ser du hva viserne peker på?!', speak: 'Ura! Monokkelen min er full av snø! Ser du hva viserne peker på?!' },
-  { text: 'КАРАУЛ! Toget til Brest går snart – срочно, hva er klokka?!', speak: 'Karaul! Toget til Brest går snart! Srotsjno, hva er klokka?!' },
-  { text: 'ХА-ХА-ХА! Jeg prøvde å kaste klokka ut vinduet for å se tiden fly! Hva viser den?', speak: 'Ha-ha-ha! Jeg prøvde å kaste klokka ut vinduet for å se tiden fly! Hva viser den?' },
-  { text: 'ПРИВЕТ! Klokka mi er så trøtt at den har to hender i ansiktet! Hva er den?', speak: 'Privet! Klokka mi er så trøtt at den har to hender i ansiktet! Hva er den?' },
-  { text: 'ОГО! Hva sa den store viseren til den lille? «Vi ses om en time, товарищ!»', speak: 'Ogo! Hva sa den store viseren til den lille? Vi ses om en time, tovarisjtsj! Hva er klokka?' },
-  { text: 'МАМА МИЯ! Tannhjulene mine synger opera! Kan du lese klokka, пожалуйста?', speak: 'Mama mija! Tannhjulene mine synger opera! Kan du lese klokka, pazjalusta?' },
-  { text: 'СМОТРИ! Timeviseren er lat og går sakte – men hva viser den nå?!', speak: 'Smotri! Timeviseren er lat og går sakte, men hva viser den nå?!' },
-  { text: 'ОЙ, БЛИН! Jeg spiste en klokke til lunsj – det var skikkelig tidkrevende! Hva er klokka?', speak: 'Oj, blin! Jeg spiste en klokke til lunsj, det var skikkelig tidkrevende! Hva er klokka?' },
-  { text: 'ТИК-ТАК-БУМ! Er det tid for pannekaker eller tid for å sove, мой друг?', speak: 'Tik-tak-bum! Er det tid for pannekaker eller tid for å sove, moj drug?' },
-  { text: 'ВНИМАНИЕ! Klokka går alltid i ring, men kommer aldri frem! Hva er den nå?', speak: 'Vnimanije! Klokka går alltid i ring, men kommer aldri frem! Hva er den nå?' },
-  { text: 'КРАСОТА! Se på de fine viserne – de peker som to sinte ballettdansere!', speak: 'Krasota! Se på de fine viserne, de peker som to sinte ballettdansere! Hva er klokka?' },
-  { text: 'ЭХ! Hvorfor ble klokka arrestert? Den slo tolv ganger, товарищ! Hva er den nå?', speak: 'Eh! Hvorfor ble klokka arrestert? Den slo tolv ganger, tovarisjtsj! Hva er den nå?' },
-  { text: 'СЮРПРИЗ! Jeg stilte klokka med en potet – nå er den helt vill! Hva viser den?', speak: 'Sjurpriz! Jeg stilte klokka med en potet, nå er den helt vill! Hva viser den?' },
-  { text: 'АЙ-ЯЙ-ЯЙ! Usjankaen min dekker ørene, jeg hører ikke tikk-takk! Hva er klokka?', speak: 'Aj-jaj-jaj! Usjankaen min dekker ørene, jeg hører ikke tikk-takk! Hva er klokka?' },
-  { text: 'МОЛОДЕЦ! Hvis du klarer dette klokkeslettet, får du en usynlig medalje!', speak: 'Maladets! Hvis du klarer dette klokkeslettet, får du en usynlig medalje! Hva er klokka?' },
-  { text: 'ЧТО?! Har noen stjålet minuttene mine?! Tell dem fort, пожалуйста!', speak: 'Sjto?! Har noen stjålet minuttene mine?! Tell dem fort, pazjalusta!' },
-  { text: 'ПОЕХАЛИ! Som Jurij Gagarin sa – nå reiser vi i tid! Hva er klokka?', speak: 'Pajehali! Som Jurij Gagarin sa, nå reiser vi i tid! Hva er klokka?' },
-  { text: 'СМЕХ! Hva heter verdens mest nervøse klokke? En «tikk-takk-panikk»! Hva er den?', speak: 'Smeh! Hva heter verdens mest nervøse klokke? En tikk-takk-panikk! Hva er den?' },
-  { text: 'ОПА! Minuttviseren løper maraton rundt urskiva! Hvor landet den nå?!', speak: 'Opa! Minuttviseren løper maraton rundt urskiva! Hvor landet den nå?!' },
-  { text: 'БАБУШКА! Bestemor sa jeg måtte hjem før klokka ble mye – er den mye nå?!', speak: 'Babusjka! Bestemor sa jeg måtte hjem før klokka ble mye, er den mye nå?!' },
-  { text: 'СЕКРЕТ! Mellom oss to, товарищ: jeg kan egentlig ikke klokka! Hjelp meg!', speak: 'Sekret! Mellom oss to, tovarisjtsj: jeg kan egentlig ikke klokka! Hjelp meg!' },
-  { text: 'ФАНТАСТИКА! Barten min krøller seg når klokka nærmer seg lunsj! Hva er den?', speak: 'Fantastika! Barten min krøller seg når klokka nærmer seg lunsj! Hva er den?' },
-  { text: 'ТРЕВОГА! Vekkerklokka mi sovnet på vakt! Hva viser veggklokka?!', speak: 'Trevoga! Vekkerklokka mi sovnet på vakt! Hva viser veggklokka?!' },
-  { text: 'ДОБРЫЙ ДЕНЬ! Er det dag eller natt? Selv ugla mi er forvirret! Hva er klokka?', speak: 'Dobryj den! Er det dag eller natt? Selv ugla mi er forvirret! Hva er klokka?' },
-  { text: 'ХММ... Hvorfor tar aldri klokka ferie? Den har ikke tid, ха-ха! Hva viser den?', speak: 'Hmm... Hvorfor tar aldri klokka ferie? Den har ikke tid, ha-ha! Hva viser den?' },
-  { text: 'БЫСТРЕЕ! Fort, fort! Kaffen blir kald i samovaren – hva er klokka?!', speak: 'Bystreje! Fort, fort! Kaffen blir kald i samovaren, hva er klokka?!' },
-  { text: 'ЧУДО! Et mirakel! Begge viserne peker på noe lurt! Hva er klokka nå?', speak: 'Tsjudo! Et mirakel! Begge viserne peker på noe lurt! Hva er klokka nå?' },
-  { text: 'ОЙ, НЕТ! Jeg putta en fjær i lomma og nå hopper jeg hvert minutt! Hva er klokka?', speak: 'Oj, net! Jeg putta en fjær i lomma og nå hopper jeg hvert minutt! Hva er klokka?' },
-  { text: 'СУПЕР! Klar for en skikkelig urmaker-nøtt, мой друг?! Hva viser klokka?', speak: 'Super! Klar for en skikkelig urmaker-nøtt, moj drug?! Hva viser klokka?' },
-  { text: 'КУ-КУ! Nei, det var ikke gjøken, det var bare meg! Men hva er klokka?!', speak: 'Ku-ku! Nei, det var ikke gjøken, det var bare meg! Men hva er klokka?!' },
-  { text: 'КАТАСТРОФА! Jeg stilte klokka etter månen og endte opp i tirsdag! Hva er den nå?', speak: 'Katastrofa! Jeg stilte klokka etter månen og endte opp i tirsdag! Hva er den nå?' },
-  { text: 'БРАВО! Klokka mi har ingen føtter, men den går hele døgnet! Hva står den på?', speak: 'Bravo! Klokka mi har ingen føtter, men den går hele døgnet! Hva står den på?' },
-  { text: 'ШЕФ! Sjefen sa jeg må komme presis – er jeg for tidlig eller for sent?!', speak: 'Sjef! Sjefen sa jeg må komme presis, er jeg for tidlig eller for sent?!' },
-  { text: 'УХ ТЫ! Viserne lager en hemmelig vinkel! Klarer du å knekke koden?!', speak: 'Uh ty! Viserne lager en hemmelig vinkel! Klarer du å knekke koden?!' },
-  { text: 'ПРАВДА?! Viser klokka virkelig DET?! Jeg tror monokkelen min lyver!', speak: 'Pravda?! Viser klokka virkelig det?! Jeg tror monokkelen min lyver!' },
-  { text: 'МАГИЯ! Abrakadabra, сим-салабим! Nytt klokkeslett! Hva ble det?!', speak: 'Magija! Abrakadabra, sim-salabim! Nytt klokkeslett! Hva ble det?!' },
-  { text: 'ШОК! Jeg drømte at klokka var kvart på potet! Hva er den i virkeligheten?', speak: 'Sjok! Jeg drømte at klokka var kvart på potet! Hva er den i virkeligheten?' },
-  { text: 'ДРУГ! Hvis tiden er penger, er denne klokka en gullgruve! Hva viser den?', speak: 'Drug! Hvis tiden er penger, er denne klokka en gullgruve! Hva viser den?' },
-  { text: 'ОГОНЬ! Full fart på tannhjulene! Klarer du denne på fem sekunder?!', speak: 'Agon! Full fart på tannhjulene! Klarer du denne på fem sekunder?!' },
-  { text: 'СПАСИБО! Takk for at du hjelper en stakkars forvirret klokkemann! Hva er den?', speak: 'Spasiba! Takk for at du hjelper en stakkars forvirret klokkemann! Hva er den?' },
-  { text: 'ЗАГАДКА! Dagens gåte fra urmakerverkstedet: hvor mye er klokka nå?!', speak: 'Zagadka! Dagens gåte fra urmakerverkstedet: hvor mye er klokka nå?!' },
-  { text: 'ФИНАЛ! Klokka har talt, товарищ! Viserne stopper her – hva er klokka?!', speak: 'Final! Klokka har talt, tovarisjtsj! Viserne stopper her, hva er klokka?!' }
+  {
+    "text": "БАТЮШКИ-СВЕТЫ! Hva er klokka?! Tiden løper fortere enn en elg på ski!"
+  },
+  {
+    "text": "ЁЛКИ-ПАЛКИ, сударь! Viserne spinner som en samovar – hva viser klokka?!"
+  },
+  {
+    "text": "ОХ, МАТУШКА! Klokka mi drakk kvas! Hva viser viserne, голубчик?!"
+  },
+  {
+    "text": "ФУ-ТЫ НУ-ТЫ, НОЖКИ ГНУТЫ! Sekundviseren danser! Hva er klokka nå?!"
+  },
+  {
+    "text": "ПОМИЛУЙТЕ! Stopp tiden, милостивый государь! Jeg mista viseren i suppa!"
+  },
+  {
+    "text": "СВЯТ-СВЯТ-СВЯТ! Er det frokost i Oslo eller midnatt i Minsk?!"
+  },
+  {
+    "text": "ВОТ ТЕ НА! Hvorfor går klokka? Jo, fordi den ikke har sykkel! Hva er den?"
+  },
+  {
+    "text": "ЭКА НЕВИДАЛЬ! Gjøken i klokka mi ropte «КУ-КУ» og fløy til Belarus! Hva er klokka?"
+  },
+  {
+    "text": "ЧУДЕСА В РЕШЕТЕ! Monokkelen min er full av snø! Ser du hva viserne peker på?!"
+  },
+  {
+    "text": "КАРАУЛ! Toget til Brest går snart – сию минуту, hva er klokka?!"
+  },
+  {
+    "text": "ТЬФУ ТЫ, НУ ТЫ! Jeg kastet klokka ut vinduet for å se tiden fly! Hva viser den?"
+  },
+  {
+    "text": "УВЫ И АХ! Klokka mi er så trøtt at den har to hender i ansiktet! Hva er den?"
+  },
+  {
+    "text": "ДИВО ДИВНОЕ! Hva sa den store viseren til den lille? «Vi ses om en time, любезный!»"
+  },
+  {
+    "text": "ТАРАРАМ! Tannhjulene mine synger opera! Извольте å lese klokka for meg!"
+  },
+  {
+    "text": "ПОДИ Ж ТЫ! Timeviseren er lat og går sakte – men hva viser den nå?!"
+  },
+  {
+    "text": "ЕДРЁН-БАТОН! Jeg spiste en klokke til lunsj – det var tidkrevende! Hva er klokka?"
+  },
+  {
+    "text": "КАВАРДАК! Er det tid for pannekaker i Trondheim eller sovetid i Grodno?!"
+  },
+  {
+    "text": "ЕРАЛАШ! Klokka går alltid i ring, men kommer aldri frem! Hva er den nå?"
+  },
+  {
+    "text": "ЭКАЯ ПРЕЛЕСТЬ! Se på de fine viserne – de peker som to sinte ballettdansere!"
+  },
+  {
+    "text": "КУТЕРЬМА! Hvorfor ble klokka arrestert? Den slo tolv ganger, батюшки!"
+  },
+  {
+    "text": "БЕЛИБЕРДА! Jeg stilte klokka med en potet – nå er den helt vill! Hva viser den?"
+  },
+  {
+    "text": "ОХТИ МНЕ! Usjankaen min dekker ørene, jeg hører ikke tikk-takk! Hva er klokka?"
+  },
+  {
+    "text": "ТЮТЕЛЬКА В ТЮТЕЛЬКУ! Hvis du klarer dette klokkeslettet, får du en usynlig medalje!"
+  },
+  {
+    "text": "НЕУЖТО?! Har noen stjålet minuttene mine?! Tell dem fort, покорнейше прошу!"
+  },
+  {
+    "text": "ЕЙ-БОГУ! Nå reiser vi i tid mellom Bergen og Vitebsk! Hva er klokka?"
+  },
+  {
+    "text": "СУЕТА СУЕТ! Hva heter verdens mest nervøse klokke? En «tikk-takk-panikk»!"
+  },
+  {
+    "text": "ОКАЗИЯ! Minuttviseren løper maraton rundt urskiva! Hvor landet den nå?!"
+  },
+  {
+    "text": "ПОЛНОТЕ! Bestemor sa jeg måtte hjem før klokka ble mye – er den mye nå?!"
+  },
+  {
+    "text": "ШАЛИШЬ, БРАТЕЦ! Mellom oss to: jeg kan egentlig ikke klokka! Hjelp meg!"
+  },
+  {
+    "text": "АВОСЬ! Barten min krøller seg når klokka nærmer seg lunsj! Hva er den?"
+  },
+  {
+    "text": "ДЕЛО ТАБАК! Vekkerklokka mi sovnet på vakt! Hva viser veggklokka?!"
+  },
+  {
+    "text": "ЭХМА! Er det morgen i Minsk eller ettermiddag i Oslo? Selv ugla mi er forvirret!"
+  },
+  {
+    "text": "ЧУР МЕНЯ! Hvorfor tar aldri klokka ferie? Den har ikke tid! Hva viser den?"
+  },
+  {
+    "text": "СИЮ СЕКУНДУ! Fort, fort! Teen blir kald i samovaren – hva er klokka?!"
+  },
+  {
+    "text": "ЭК ЕГО УГОРАЗДИЛО! Begge viserne peker på noe lurt! Hva er klokka nå?"
+  },
+  {
+    "text": "ЁКАРНЫЙ БАБАЙ! Jeg putta en fjær i lomma og nå hopper jeg hvert minutt!"
+  },
+  {
+    "text": "ИЗВОЛЬТЕ! Klar for en skikkelig urmaker-nøtt, милостивый государь?!"
+  },
+  {
+    "text": "КУ-КУ, ГОЛУБЧИК! Nei, det var ikke gjøken, det var bare meg! Hva er klokka?!"
+  },
+  {
+    "text": "ШУРЫ-МУРЫ! Jeg stilte klokka etter månen og endte opp i tirsdag! Hva er den nå?"
+  },
+  {
+    "text": "ЧАЙ, ВИДАЛИ! Klokka mi har ingen føtter, men den går hele døgnet! Hva står den på?"
+  },
+  {
+    "text": "КОЛИ ТАК! Sjefen sa jeg må komme presis – er jeg for tidlig eller for sent?!"
+  },
+  {
+    "text": "ДИКОВИНКА! Viserne lager en hemmelig vinkel! Klarer du å knekke koden?!"
+  },
+  {
+    "text": "ПОМИЛУЙ, БОЖЕ! Viser klokka virkelig DET?! Jeg tror monokkelen min lyver!"
+  },
+  {
+    "text": "ЧЕРТОВЩИНА! Abrakadabra! Nytt klokkeslett! Hva ble det, любезный?!"
+  },
+  {
+    "text": "ОХ, БАТЮШКИ! Jeg drømte at klokka var kvart på potet! Hva er den nå?"
+  },
+  {
+    "text": "ЧЕСТЬ ИМЕЮ! Hvis tiden er penger, er denne klokka en gullgruve! Hva viser den?"
+  },
+  {
+    "text": "ВСЕПОКОРНЕЙШЕ! Full fart på tannhjulene! Klarer du denne på fem sekunder?!"
+  },
+  {
+    "text": "БЛАГОДАРСТВУЙТЕ! Takk for at du hjelper en forvirret klokkemann! Hva er den?"
+  },
+  {
+    "text": "ГОЛУБЧИК МОЙ! Dagens gåte fra urmakerverkstedet: hvor mye er klokka nå?!"
+  },
+  {
+    "text": "ВОТ ЭТО ДА, СУДАРЬ! Klokka har talt! Viserne stopper her – hva er klokka?!"
+  }
 ];
 
 
@@ -698,7 +798,7 @@
       vidBye.classList.add('layer-hidden');
       manPoster.classList.remove('layer-hidden');
       speechBubble.classList.remove('bubble-hidden', 'answered', 'pop');
-      speechBubble.textContent = 'ПРИВЕТ! Jeg er tilbake! Trykk på knappen!';
+      speechBubble.textContent = 'БАТЮШКИ-СВЕТЫ! Jeg er tilbake, сударь!';
       void speechBubble.offsetWidth;
       speechBubble.classList.add('pop');
       btnHideMan.textContent = '🙈 Skjul klokkemannen';
@@ -723,7 +823,7 @@
       filmFrame.classList.remove('blank-white');
 
       speechBubble.classList.remove('bubble-hidden', 'answered', 'pop');
-      speechBubble.textContent = 'ДО СВИДАНИЯ! Ha det bra, товарищ! 👋';
+      speechBubble.textContent = 'ПРОЩАЙТЕ, любезный! Ha det bra, голубчик! 👋';
       void speechBubble.offsetWidth;
       speechBubble.classList.add('pop');
 
@@ -771,7 +871,7 @@
       fasitBanner.textContent = `✅ ${hh}:${mm} — ${spoken}`;
       fasitBanner.classList.add('visible');
 
-      speechBubble.textContent = `МОЛОДЕЦ! Fasit: ${hh}:${mm} (${spoken})!`;
+      speechBubble.textContent = `ТЮТЕЛЬКА В ТЮТЕЛЬКУ! Fasit: ${hh}:${mm} (${spoken})!`;
       speechBubble.classList.remove('pop');
       speechBubble.classList.add('answered');
     }
